@@ -4,7 +4,7 @@ A free, four-week machine learning platform for the first 15 beta participants. 
 
 ## What is built
 
-- A responsive public website with a personal invitation and a single-page beta application at **/apply**, curriculum, resources, about page, sample lesson, and privacy notice.
+- A responsive public website with a community introduction and a single-page beta application at **/apply**, curriculum, resources, about page, sample lesson, and privacy notice.
 - Email code sign-in with an HTTP-only session cookie. Applying does not grant learner access.
 - A learner workspace with a dashboard, course library, 12 written lessons, 20 knowledge-check questions, saved progress, four project milestones, private feedback, and a weekly build room.
 - An admin workspace for reviewing applications, approving up to 15 learners, editing lessons and video links, publishing/unpublishing lessons, reviewing projects, checking progress, and scheduling the group session.
@@ -15,7 +15,7 @@ This is an initial implementation, **not a live deployment**. The written curric
 
 ## Preview
 
-The homepage and application live at `/` and `/apply`. The browser tests capture both pages at desktop and mobile sizes in `test-results/`. The portrait is in `public/lerabyte.webp` and the start date can be set in `src/mentorship.tsx`.
+The homepage and application live at `/` and `/apply`. The browser tests capture both pages at desktop and mobile sizes in `test-results/`. The animated introduction in `src/community-wave.tsx` respects reduced motion. Edit the beta details in `src/mentorship.tsx` and the mentor profile in `src/public-pages.tsx`.
 
 ## Run locally
 
@@ -43,7 +43,7 @@ Approval changes access immediately. Approval does **not** send an invitation em
 
 | Route               | Purpose                                                  | Access                    |
 | ------------------- | -------------------------------------------------------- | ------------------------- |
-| `/`                 | Mentorship homepage                                      | Public                    |
+| `/`                 | Community homepage                                       | Public                    |
 | `/apply`            | Beta application (the old `/#apply` link redirects here) | Public                    |
 | `/program`          | Four-week curriculum                                     | Public                    |
 | `/resources`        | Searchable official readings                             | Public                    |

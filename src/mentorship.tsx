@@ -1,142 +1,86 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import {
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  Code2,
-  Globe2,
-  Laptop,
-  MessagesSquare,
-} from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock3, Code2, Laptop, RotateCcw } from 'lucide-react';
 import { course } from '../shared/course.mjs';
 import { api, message, post } from './api';
 import { Notice, Spinner } from './components';
+import { CommunityWave } from './community-wave';
 import './mentorship.css';
 
-// Keep public details together until the cohort calendar is set.
-const startDate = 'Date to be announced';
-
-function Portrait() {
-  const wave =
-    'M.049 .158 C.081 .074 .16 .012 .297 .052 C.41 .087 .469 .008 .584 .02 C.688 .031 .695 .083 .804 .084 C.92 .085 .987 .171 .948 .30 C.913 .422 1.01 .462 .981 .574 C.948 .69 .896 .65 .903 .785 C.906 .917 .799 .967 .698 .94 C.6 .914 .562 .992 .44 .978 C.324 .965 .333 .901 .188 .903 C.073 .905 .025 .82 .058 .703 C.093 .58 .001 .548 .023 .437 C.045 .335 .006 .273 .049 .158 Z';
-  return (
-    <div className="portrait-wrap">
-      <svg
-        className="portrait"
-        viewBox="0 0 480 480"
-        role="img"
-        aria-label="Lera’s profile portrait, half human and half robot"
-      >
-        <defs>
-          <clipPath id="portrait-edge" clipPathUnits="objectBoundingBox">
-            <path d={wave} />
-          </clipPath>
-        </defs>
-        <path d={wave} transform="translate(9 12) scale(480)" fill="var(--citrus)" />
-        <image
-          href="/lerabyte.webp"
-          width="480"
-          height="480"
-          clipPath="url(#portrait-edge)"
-          preserveAspectRatio="xMidYMid slice"
-        />
-        <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
-          <path d="M67 38 Q54 22 48 6 M47 54 Q24 43 7 41 M39 76 L16 83" />
-        </g>
-        <g fill="var(--citrus)" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round">
-          <path d="M411 348 Q415 393 452 400 Q416 402 397 447 Q399 407 356 396 Q396 394 411 348Z" />
-          <path d="M461 328 Q461 351 482 356 Q462 359 456 380 Q455 359 435 354 Q456 353 461 328Z" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-function Accent({ children }: { children: string }) {
-  return (
-    <em className="swash">
-      {children}
-      <svg aria-hidden="true" viewBox="0 0 250 19" preserveAspectRatio="none">
-        <path d="M3 12 Q102 -3 243 6 Q250 7 245 11 Q105 7 6 18 Q-1 18 3 12Z" fill="currentColor" />
-      </svg>
-    </em>
-  );
-}
+const startDate = 'Start date to be announced';
 
 export function Home() {
   const { hash } = useLocation();
+  const [replay, setReplay] = useState(0);
   if (hash === '#apply') return <Navigate replace to="/apply" />;
+
   return (
-    <div className="intro">
-      <section className="invitation" aria-labelledby="hello">
-        <Portrait />
-        <div className="invite-copy">
-          <h1 id="hello">
-            Hi, <Accent>lerabyte</Accent> here!
-          </h1>
-          <p>
-            This month, I’m launching a free beta for my new machine learning community. For four
-            weeks, I’ll mentor you personally as you build and test your own ML project.
-          </p>
-          <dl className="facts">
-            <div>
-              <dt>
-                <CalendarDays aria-hidden="true" />
-                When
-              </dt>
-              <dd>{startDate}</dd>
-            </div>
-            <div>
-              <dt>
-                <Globe2 aria-hidden="true" />
-                Where
-              </dt>
-              <dd>100% online, from anywhere</dd>
-            </div>
-          </dl>
-          <p>
-            I’ll choose <strong>15 people from around the world.</strong> Your feedback will help
-            shape the next round.
+    <div className="lab-home">
+      <section className="announcement" aria-labelledby="lab-title">
+        <CommunityWave replay={replay} />
+        <div className="intro-content">
+          <div className="title-sequence" key={replay}>
+            <p className="announce-label">Announcing</p>
+            <h1 id="lab-title" aria-label="Lerabyte Lab (Beta)">
+              <span className="name-mask">
+                <span>Lerabyte</span>
+              </span>{' '}
+              <span className="name-mask">
+                <span>Lab</span>
+              </span>
+              <span className="beta-mark">Beta</span>
+            </h1>
+          </div>
+          <p className="intro-message">
+            A free, four-week machine learning community where 15&nbsp;people build their own
+            projects and learn from each other.
           </p>
           <Link className="lab-action" to="/apply">
             Apply now
           </Link>
         </div>
-      </section>
-      <section className="requirements" aria-labelledby="needs">
-        <svg
-          className="rolling-edge"
-          aria-hidden="true"
-          viewBox="0 0 1440 38"
-          preserveAspectRatio="none"
+        <button
+          type="button"
+          className="replay"
+          aria-label="Replay introduction"
+          title="Replay introduction"
+          onClick={() => setReplay((n) => n + 1)}
         >
-          <path
-            fill="currentColor"
-            d="M0 14C175 40 261 -5 453 10S785 42 973 18S1243 -3 1440 17V38H0Z"
-          />
-        </svg>
-        <div className="requirements-inner">
-          <h2 id="needs">What you’ll need</h2>
+          <RotateCcw size={17} aria-hidden="true" />
+        </button>
+      </section>
+      <div className="beta-info">
+        <section aria-labelledby="how-it-works">
+          <h2 id="how-it-works">How the lab works</h2>
+          <p>
+            Meet online each week to compare experiments, work through problems and get feedback
+            from Lera and your peers. In week four, you’ll demo your model to the group.
+          </p>
+          <Link className="plan-link" to="/program">
+            Explore the curriculum
+          </Link>
+        </section>
+        <section aria-labelledby="needs">
+          <h2 id="needs">Before you apply</h2>
           <ul>
-            <li>
-              <Laptop aria-hidden="true" />A laptop with internet
-            </li>
             <li>
               <Code2 aria-hidden="true" />
               Basic Python skills
             </li>
             <li>
-              <Clock3 aria-hidden="true" />
-              {course.hours}
+              <Laptop aria-hidden="true" />A laptop with internet access
             </li>
             <li>
-              <MessagesSquare aria-hidden="true" />
-              Weekly group check-ins
+              <Clock3 aria-hidden="true" />
+              <span>{course.hours}, including a group check-in</span>
             </li>
           </ul>
-        </div>
-      </section>
+          <p className="start-date">
+            <CalendarDays aria-hidden="true" />
+            {startDate}
+          </p>
+        </section>
+      </div>
     </div>
   );
 }
@@ -216,7 +160,7 @@ export function ApplicationForm({ preview = false }: { preview?: boolean }) {
         <p>
           {preview
             ? 'This is a practice run. Your answers weren’t sent or saved.'
-            : 'Thanks for applying! Sign in with the same email to check your status.'}
+            : 'Thanks for applying to Lerabyte Lab. Sign in with the same email to check your status.'}
         </p>
         <Link to={preview ? '/' : '/signin'} className="lab-action">
           {preview ? 'Back home' : 'Check application status'}
@@ -226,9 +170,7 @@ export function ApplicationForm({ preview = false }: { preview?: boolean }) {
 
   return (
     <section className="apply-page" aria-labelledby="apply-heading">
-      <h1 id="apply-heading">
-        Beta <Accent>application</Accent>
-      </h1>
+      <h1 id="apply-heading">Beta application</h1>
       {open === false ? (
         <p>
           Applications are closed for now. <Link to="/">Back home</Link>
@@ -242,12 +184,13 @@ export function ApplicationForm({ preview = false }: { preview?: boolean }) {
       ) : (
         <>
           <p>
-            You’ll need basic Python, a laptop with internet and <strong>{course.hours}</strong> for
-            four weeks, including a weekly group check-in.
+            The beta brings 15 learners together online for four weeks. Plan for{' '}
+            <strong>{course.hours}</strong>, including a weekly group check-in. You’ll need a laptop
+            with internet access and basic Python skills.
           </p>
           <p>
-            I’ll choose 15 people based on how well I can help with what you want to learn. You
-            don’t need a portfolio or any machine learning experience.
+            We’ll select members based on how well the group can support their goals. No portfolio
+            or previous machine learning experience is required.
           </p>
           {preview && (
             <p className="sample-hint">
@@ -277,14 +220,14 @@ export function ApplicationForm({ preview = false }: { preview?: boolean }) {
               />
             </label>
             <label>
-              <span>Where would you like my help?</span>
+              <span>How could the group help you?</span>
               <textarea
                 name="readiness"
                 rows={3}
                 minLength={10}
                 maxLength={800}
                 required
-                placeholder="What feels tricky when you try to learn on your own?"
+                placeholder="Think of a question you’d like to bring to a weekly check-in."
               />
             </label>
             <label>

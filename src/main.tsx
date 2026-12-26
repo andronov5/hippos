@@ -29,7 +29,7 @@ function RouteEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     const names: Record<string, string> = {
-      '/': 'Machine learning mentorship',
+      '/': 'Machine learning community',
       '/apply': 'Beta application',
       '/program': 'Program',
       '/resources': 'Resources',

@@ -157,17 +157,23 @@ export function Resources({ embedded = false }: { embedded?: boolean }) {
 export function About() {
   return (
     <section className="apply-page">
-      <h1>
-        About <em>Lerabyte Lab</em>
-      </h1>
+      <h1>About Lerabyte Lab</h1>
       <p>
-        I’m Lera. I started this community to help you take a question you care about and turn it
-        into a machine learning project.
+        Lerabyte Lab brings 15 people together online for four weeks. Each member starts with a
+        question they care about and builds a machine learning project to explore it.
       </p>
       <p>
-        Over four weeks, you’ll work through short lessons, try things on your own and bring
-        questions to our weekly group check-ins. I’ll give you feedback as you build.
+        Bring your experiments to the weekly check-in, even when they don’t work. Seeing how someone
+        else approaches the same problem is part of the experience.
       </p>
+      <div className="mentor-line">
+        <img src="/lerabyte.webp" width="72" height="72" alt="Lera Andronova" />
+        <div>
+          <h2>Lera Andronova</h2>
+          <p>Founder and mentor</p>
+        </div>
+      </div>
+      <p>Lera leads the weekly check-ins and gives feedback on your project as it develops.</p>
       <Link to="/program" className="lab-action">
         See the curriculum
       </Link>

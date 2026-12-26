@@ -24,7 +24,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && (
         <span>
-          lerabyte<span className="logo-lab">lab</span>
+          Lerabyte<span className="logo-lab">Lab</span>
         </span>
       )}
     </Link>

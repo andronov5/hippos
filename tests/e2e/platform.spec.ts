@@ -36,7 +36,7 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Hi, lerabyte here!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lerabyte Lab (Beta)' })).toBeVisible();
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -56,7 +56,7 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
     .getByLabel('What would you like to build or learn?')
     .fill('A machine learning project to estimate bike rental duration.');
   await page
-    .getByLabel('Where would you like my help?')
+    .getByLabel('How could the group help you?')
     .fill('I’d like help choosing an evaluation metric.');
   await page.getByLabel('When could you meet each week?').fill('Saturday mornings');
   await page.getByLabel('I can commit').check();
@@ -140,7 +140,13 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
 
 test('public navigation, resource search, sample lesson and desktop layout', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Hi, lerabyte here!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lerabyte Lab (Beta)' })).toBeVisible();
+  const replay = page.getByRole('button', { name: 'Replay introduction' });
+  await replay.click();
+  await expect(page.getByRole('link', { name: 'Apply now', exact: true })).toBeEnabled();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(replay).toBeHidden();
+  await expect(page.locator('.community-wave')).toBeVisible();
   await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -164,7 +170,7 @@ test('public navigation, resource search, sample lesson and desktop layout', asy
   await expect(page.locator('.resource-card')).toHaveCount(7);
   await page.goto('/#apply');
   await expect(page).toHaveURL(/\/apply$/);
-  await expect(page.getByLabel('Where would you like my help?')).toBeVisible();
+  await expect(page.getByLabel('How could the group help you?')).toBeVisible();
   await page.screenshot({ path: 'test-results/apply-desktop.png', fullPage: true });
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Apply now', exact: true })).toBeVisible();

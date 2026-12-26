@@ -1,16 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { type ReactNode } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Check,
   ChevronRight,
   Code2,
   Layers3,
-  Menu,
+  CircleUserRound,
+  Github,
+  Linkedin,
+  Home,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { useAuth } from './auth';
 
@@ -95,69 +96,77 @@ export function ProgressBar({ value }: { value: number }) {
   );
 }
 export function PublicLayout() {
-  const [open, setOpen] = useState(false);
   const { user } = useAuth();
-  const location = useLocation();
-  useEffect(() => setOpen(false), [location]);
+  const { pathname } = useLocation();
   return (
-    <>
+    <div className="public-site">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <header className="site-header">
-        <div className="container header-inner">
-          <Logo />
-          <nav className={open ? 'public-nav open' : 'public-nav'} aria-label="Main navigation">
-            <NavLink to="/program">Program</NavLink>
-            <NavLink to="/resources">Resources</NavLink>
-            <Link to={user ? '/learn' : '/signin'} className="mobile-signin">
-              {user ? 'My learning' : 'Sign in'}
+      <header className="lab-mast">
+        <div className="lab-mast-inner">
+          {pathname !== '/' ? (
+            <Link to="/" className="lab-access">
+              <Home size={18} aria-hidden="true" />
+              Home
             </Link>
-          </nav>
-          <div className="header-actions">
-            <Link to={user ? '/learn' : '/signin'} className="signin-link">
-              {user ? 'My learning' : 'Sign in'}
-              <ArrowUpRight size={15} />
-            </Link>
-            <Link to="/#apply" className="button small">
-              Apply
-              <ArrowRight size={15} />
-            </Link>
-            <button
-              className="icon-button mobile-toggle"
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
+          ) : (
+            <Link
+              className="lab-access"
+              to={user ? (user.approved ? '/learn' : '/application') : '/signin'}
             >
-              {open ? <X /> : <Menu />}
-            </button>
-          </div>
+              <CircleUserRound size={19} aria-hidden="true" />
+              {user ? (user.approved ? 'My lab' : 'Status') : 'Sign in'}
+            </Link>
+          )}
+          <Logo />
+          <nav aria-label="Lera’s profiles" className="networks">
+            <a
+              href="https://www.tiktok.com/@lerabyte"
+              aria-label="TikTok"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M14.5 2H11v13.4a3.1 3.1 0 1 1-2.2-3V8.7a6.7 6.7 0 1 0 5.9 6.7V8.6A8.9 8.9 0 0 0 20 10.3V6.7A5.2 5.2 0 0 1 14.5 2Z" />
+              </svg>
+            </a>
+            <a
+              href="https://github.com/lerabyte"
+              aria-label="GitHub"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Github aria-hidden="true" />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/lera-andronova-a5422029b/"
+              aria-label="LinkedIn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Linkedin aria-hidden="true" />
+            </a>
+          </nav>
         </div>
       </header>
       <main id="main">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div>
-            <Logo />
-            <p>Learn machine learning by building.</p>
-          </div>
-          <div className="footer-links">
-            <Link to="/about">About Lera & the lab</Link>
-            <Link to="/program">Program</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/signin">Sign in</Link>
-          </div>
-        </div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Lerabyte Lab</span>
-          <span>Free beta · 15 places</span>
-        </div>
+      <footer className="lab-footer">
+        <span>© {new Date().getFullYear()} Lerabyte Lab</span>
+        <nav aria-label="More about the lab">
+          <Link to="/program">Curriculum</Link>
+          <Link to="/resources">Resources</Link>
+          <Link to="/about">About</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to={user ? '/learn' : '/signin'}>{user ? 'My lab' : 'Sign in'}</Link>
+        </nav>
       </footer>
-    </>
+    </div>
   );
 }
+
 export function PatternArt({ small = false }: { small?: boolean }) {
   return (
     <div className={`pattern-art ${small ? 'small' : ''}`} aria-hidden="true">

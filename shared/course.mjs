@@ -11,7 +11,7 @@ export const course = {
 export const units = [
   {
     id: 1,
-    title: 'Teach a machine to see patterns',
+    title: 'How machine learning works',
     short: 'Find the patterns',
     color: 'sage',
     description:
@@ -44,11 +44,10 @@ export const units = [
   },
   {
     id: 2,
-    title: 'Give your first model something to beat',
+    title: 'Training and testing your first model',
     short: 'Build your first model',
     color: 'peach',
-    description:
-      'Make a baseline, train a model, and learn what a useful experiment actually looks like.',
+    description: 'Train your first model and compare its predictions with a simple baseline.',
     milestone: 'Your first working model',
     assignment:
       'Submit a runnable notebook with a simple baseline, a fixed train/validation/test split, one model, and an experiment log. Explain the metric you chose and what a useful prediction means to a potential user.',
@@ -77,7 +76,7 @@ export const units = [
   },
   {
     id: 3,
-    title: 'A good score is only the beginning',
+    title: 'Finding errors and data leakage',
     short: 'Learn from the mistakes',
     color: 'lavender',
     description: 'Catch data leakage, investigate errors, and make an improvement you can explain.',
@@ -114,11 +113,10 @@ export const units = [
   },
   {
     id: 4,
-    title: 'Make something you can share',
+    title: 'Your final project and demo',
     short: 'Make it yours',
     color: 'yellow',
-    description:
-      'Clean up your notebook, tell the story behind your decisions, and demo what you built.',
+    description: 'Finish your notebook, explain your decisions and show how your model works.',
     milestone: 'Your final project and demo',
     assignment:
       'Submit your runnable notebook or repository, a README with data attribution and instructions, baseline and final evaluation, error analysis, and a two-to-three-minute demo or equivalent written walkthrough. Have two people try the instructions and revise one problem.',

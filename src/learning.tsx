@@ -212,7 +212,6 @@ export function Dashboard() {
       <div className="dashboard-greeting">
         <div>
           <h1>Welcome back, {user?.name.split(' ')[0]}.</h1>
-          <p>Here’s your next step.</p>
         </div>
       </div>
       <div className="dashboard-grid simple-dashboard">

@@ -13,7 +13,7 @@ const application = (email = 'learner@example.com') => ({
   email,
   timezone: 'America/Denver',
   pythonLevel: 'basics',
-  readiness: 'It produces [2, 4, 6], doubling each number.',
+  readiness: 'I need help making sense of my model’s errors.',
   goal: 'I want to predict bike rental duration with public data.',
   availability: 'Saturday mornings',
   commitment: true,

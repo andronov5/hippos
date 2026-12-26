@@ -197,7 +197,7 @@ export function createApp(overrides = {}) {
     }
     if (!['basics', 'comfortable', 'experienced'].includes(req.body.pythonLevel))
       throw fail(400, 'Choose your Python experience.');
-    const readiness = string(req.body.readiness, 'Python response', 10, 800);
+    const readiness = string(req.body.readiness, 'Support request', 10, 800);
     const goal = string(req.body.goal, 'Project goal', 20, 1500);
     const availability = string(req.body.availability, 'Availability', 3, 200);
     if (req.body.commitment !== true || req.body.privacyConsent !== true)

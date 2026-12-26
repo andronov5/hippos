@@ -4,7 +4,7 @@ A free, four-week machine learning platform for the first 15 beta participants. 
 
 ## What is built
 
-- A responsive public website with a two-step beta application **on the homepage**, curriculum, resources, about page, sample lesson, and privacy notice.
+- A responsive public website with a personal invitation and a single-page beta application at **/apply**, curriculum, resources, about page, sample lesson, and privacy notice.
 - Email code sign-in with an HTTP-only session cookie. Applying does not grant learner access.
 - A learner workspace with a dashboard, course library, 12 written lessons, 20 knowledge-check questions, saved progress, four project milestones, private feedback, and a weekly build room.
 - An admin workspace for reviewing applications, approving up to 15 learners, editing lessons and video links, publishing/unpublishing lessons, reviewing projects, checking progress, and scheduling the group session.
@@ -15,11 +15,7 @@ This is an initial implementation, **not a live deployment**. The written curric
 
 ## Preview
 
-Homepage and learner workspace, captured from the running application with test data.
-
-![Homepage](docs/previews/home.png)
-
-![Learner workspace](docs/previews/learning.png)
+The homepage and application live at `/` and `/apply`. The browser tests capture both pages at desktop and mobile sizes in `test-results/`. The portrait is in `public/lerabyte.webp` and the start date can be set in `src/mentorship.tsx`.
 
 ## Run locally
 
@@ -35,7 +31,7 @@ Open `http://localhost:5173`. The API runs on `http://127.0.0.1:3001` and Vite p
 
 Set `ADMIN_EMAIL` in `.env` to your own email. For **local development only**, `DEV_AUTH_CONSOLE=true` prints the one-time sign-in code in the server terminal. Copy that code into the sign-in page. There is no built-in password, public admin token, or client-side bypass. Development servers bind only to loopback.
 
-1. Apply on the homepage using a second email.
+1. Choose **Apply now** and use a second email to apply.
 2. Sign in as the configured admin and open **Manage the lab**.
 3. Review the application and change its status to **Approved**.
 4. Sign in as the applicant to use the private learning space.
@@ -45,23 +41,24 @@ Approval changes access immediately. Approval does **not** send an invitation em
 
 ## Routes
 
-| Route               | Purpose                                         | Access                    |
-| ------------------- | ----------------------------------------------- | ------------------------- |
-| `/` and `/#apply`   | Homepage and beta application                   | Public                    |
-| `/program`          | Four-week curriculum                            | Public                    |
-| `/resources`        | Searchable official readings                    | Public                    |
-| `/about`            | Program introduction                            | Public                    |
-| `/sample`           | Interactive sample lesson                       | Public                    |
-| `/privacy`          | Data and privacy notice                         | Public                    |
-| `/signin`           | Email verification                              | Public                    |
-| `/application`      | Your application status                         | Signed in                 |
-| `/learn`            | Learning dashboard                              | Approved learner or admin |
-| `/learn/course`     | Units and lesson list                           | Approved learner or admin |
-| `/learn/lesson/:id` | Lesson, reading, practice, knowledge check      | Approved learner or admin |
-| `/learn/projects`   | Project submissions and feedback                | Approved learner or admin |
-| `/learn/sessions`   | Group session details                           | Approved learner or admin |
-| `/learn/resources`  | Readings inside the workspace                   | Approved learner or admin |
-| `/admin`            | Applications, content, reviews, cohort, session | Verified admin only       |
+| Route               | Purpose                                                  | Access                    |
+| ------------------- | -------------------------------------------------------- | ------------------------- |
+| `/`                 | Mentorship homepage                                      | Public                    |
+| `/apply`            | Beta application (the old `/#apply` link redirects here) | Public                    |
+| `/program`          | Four-week curriculum                                     | Public                    |
+| `/resources`        | Searchable official readings                             | Public                    |
+| `/about`            | Program introduction                                     | Public                    |
+| `/sample`           | Interactive sample lesson                                | Public                    |
+| `/privacy`          | Data and privacy notice                                  | Public                    |
+| `/signin`           | Email verification                                       | Public                    |
+| `/application`      | Your application status                                  | Signed in                 |
+| `/learn`            | Learning dashboard                                       | Approved learner or admin |
+| `/learn/course`     | Units and lesson list                                    | Approved learner or admin |
+| `/learn/lesson/:id` | Lesson, reading, practice, knowledge check               | Approved learner or admin |
+| `/learn/projects`   | Project submissions and feedback                         | Approved learner or admin |
+| `/learn/sessions`   | Group session details                                    | Approved learner or admin |
+| `/learn/resources`  | Readings inside the workspace                            | Approved learner or admin |
+| `/admin`            | Applications, content, reviews, cohort, session          | Verified admin only       |
 
 ## Production configuration
 

@@ -36,28 +36,33 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Less watching. More building.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hi, lerabyte here!' })).toBeVisible();
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await page.getByRole('link', { name: 'Apply for the free beta', exact: true }).click();
+  await page.getByRole('link', { name: 'Apply now', exact: true }).click();
+  await expect(page).toHaveURL(/\/apply$/);
+  await expect(page.getByRole('heading', { name: 'Beta application' })).toBeVisible();
+  await expect(page.getByLabel('What would you like to build or learn?')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.screenshot({ path: 'test-results/apply-mobile.png', fullPage: true });
   await page.getByLabel('Your name', { exact: true }).fill('Test Builder');
   await page.getByLabel('Email address', { exact: true }).fill('builder@example.com');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('How much Python have you used?').selectOption('basics');
   await page
-    .getByLabel('What would you like to build?')
+    .getByLabel('What would you like to build or learn?')
     .fill('A machine learning project to estimate bike rental duration.');
   await page
-    .getByLabel('A quick Python check')
-    .fill('It returns [2, 4, 6] because each number is multiplied by two.');
-  await page.getByLabel('Weekly session availability').fill('Saturday mornings');
-  await page.getByLabel('I can make time').check();
+    .getByLabel('Where would you like my help?')
+    .fill('I’d like help choosing an evaluation metric.');
+  await page.getByLabel('When could you meet each week?').fill('Saturday mornings');
+  await page.getByLabel('I can commit').check();
   await page.getByLabel('I’ve read the privacy notice').check();
   await page.getByRole('button', { name: 'Send my application' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Your curiosity is in good company.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Application received' })).toBeVisible();
   await page.getByRole('link', { name: 'Check application status' }).click();
   await page.getByLabel('Email address', { exact: true }).fill('builder@example.com');
   await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
@@ -78,6 +83,7 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
   await admin.getByRole('button', { name: 'Open my lab' }).click();
   await admin.getByRole('link', { name: 'Admin', exact: true }).click();
   await admin.locator('.admin-application summary').click();
+  await expect(admin.getByText('I’d like help choosing an evaluation metric.')).toBeVisible();
   await admin.getByLabel('Application status', { exact: true }).selectOption('approved');
   await admin.getByRole('button', { name: 'Save status' }).click();
   await expect(admin.getByText('Application status saved.')).toBeVisible();
@@ -134,11 +140,12 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
 
 test('public navigation, resource search, sample lesson and desktop layout', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hi, lerabyte here!' })).toBeVisible();
   await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await page.getByRole('link', { name: 'See the curriculum', exact: true }).click();
+  await page.getByRole('link', { name: 'Curriculum', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Curriculum' })).toBeVisible();
   await page.getByRole('link', { name: 'Try a sample lesson' }).click();
   await page.getByRole('button', { name: 'B The rental duration in minutes' }).click();
@@ -155,4 +162,10 @@ test('public navigation, resource search, sample lesson and desktop layout', asy
   await expect(page.getByRole('heading', { name: 'No readings found' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('.resource-card')).toHaveCount(7);
+  await page.goto('/#apply');
+  await expect(page).toHaveURL(/\/apply$/);
+  await expect(page.getByLabel('Where would you like my help?')).toBeVisible();
+  await page.screenshot({ path: 'test-results/apply-desktop.png', fullPage: true });
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Apply now', exact: true })).toBeVisible();
 });

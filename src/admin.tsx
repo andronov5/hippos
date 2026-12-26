@@ -146,7 +146,7 @@ function Applications({
           <p>
             {applications.length
               ? 'Try another search or status.'
-              : 'Share the homepage application when you’re ready to recruit your beta.'}
+              : 'Share the application page when you’re ready.'}
           </p>
         </Empty>
       )}
@@ -197,8 +197,9 @@ function ApplicationCard({
           <p>{a.goal}</p>
         </div>
         <div className="review-field">
-          <span>PYTHON READINESS · {a.python_level.toUpperCase()}</span>
+          <span>SUPPORT REQUESTED</span>
           <p>{a.readiness}</p>
+          <small>Python experience · {a.python_level}</small>
         </div>
         <div className="review-field">
           <span>AVAILABILITY</span>

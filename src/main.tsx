@@ -14,7 +14,6 @@ import { PublicLayout } from './components';
 import {
   About,
   ApplicationStatus,
-  Home,
   NotFound,
   Privacy,
   Program,
@@ -23,13 +22,15 @@ import {
   SignIn,
 } from './public-pages';
 import { CourseLibrary, Dashboard, LabLayout, LessonPage, Projects, Sessions } from './learning';
+import { Home, ApplicationForm } from './mentorship';
 import { Admin } from './admin';
 
 function RouteEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     const names: Record<string, string> = {
-      '/': 'Learn it. Build it. Make it yours.',
+      '/': 'Machine learning mentorship',
+      '/apply': 'Beta application',
       '/program': 'Program',
       '/resources': 'Resources',
       '/about': 'About the lab',
@@ -71,6 +72,7 @@ function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
+            <Route path="apply" element={<ApplicationForm />} />
             <Route path="program" element={<Program />} />
             <Route path="resources" element={<Resources />} />
             <Route path="about" element={<About />} />

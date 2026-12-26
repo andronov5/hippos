@@ -1,510 +1,47 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock3,
-  Code2,
   Compass,
   ExternalLink,
-  FlaskConical,
-  Leaf,
-  LockKeyhole,
   Mail,
   Search,
   Sparkles,
-  Users,
 } from 'lucide-react';
-import { allLessons, course, units } from '../shared/course.mjs';
+import { units } from '../shared/course.mjs';
 import { api, message, post } from './api';
 import { useAuth } from './auth';
-import {
-  ArrowLink,
-  CheckList,
-  LessonTypeIcon,
-  Notice,
-  PatternArt,
-  Pill,
-  Spinner,
-  StepRow,
-} from './components';
-
-export function Home() {
-  return (
-    <>
-      <section className="hero container">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span className="live-dot" />
-            MACHINE LEARNING · FREE BETA
-          </div>
-          <h1>
-            Less watching.
-            <br />
-            More <em>building.</em>
-          </h1>
-          <p className="hero-description">
-            Build your first machine learning project in four weeks, with guided lessons, feedback
-            from Lera, and a small group alongside you.
-          </p>
-          <div className="hero-buttons">
-            <Link className="button" to="/#apply">
-              Apply for the free beta
-              <ArrowRight size={18} />
-            </Link>
-            <ArrowLink to="/program">See the curriculum</ArrowLink>
-          </div>
-          <div className="hero-proof">
-            <span>
-              <Users size={17} />
-              15 places
-            </span>
-            <span>
-              <Clock3 size={17} />
-              4–6 hours / week
-            </span>
-          </div>
-        </div>
-        <div className="hero-visual">
-          <div className="hero-card">
-            <div className="hero-card-top">
-              <span className="tiny-label">YOUR FIRST ML PROJECT</span>
-              <span className="round-icon">
-                <Sparkles size={17} />
-              </span>
-            </div>
-            <PatternArt />
-            <div className="hero-card-bottom">
-              <Pill tone="white">COHORT 01</Pill>
-              <h2>
-                From “I wonder”
-                <br />
-                to “I built this.”
-              </h2>
-              <div className="hero-card-meta">
-                <span>Machine Learning Foundations</span>
-                <ArrowUpRight size={22} />
-              </div>
-            </div>
-          </div>
-          <div className="floating-note">
-            <span className="note-icon">
-              <Check size={18} />
-            </span>
-            <div>
-              <strong>Learn by making.</strong>
-              <span>That’s the whole idea.</span>
-            </div>
-          </div>
-          <span className="orbit-spark" aria-hidden="true">
-            ✳
-          </span>
-        </div>
-      </section>
-      <section className="container path-preview" aria-labelledby="path-heading">
-        <div className="path-preview-heading">
-          <h2 id="path-heading">Your four-week path</h2>
-          <ArrowLink to="/program">View curriculum</ArrowLink>
-        </div>
-        <ol>
-          {units.map((unit) => (
-            <li key={unit.id}>
-              <span className={`unit-tile ${unit.color}`}>0{unit.id}</span>
-              <span>{unit.short}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="application-section">
-        <div className="container application-grid">
-          <div className="application-copy">
-            <Pill tone="outline">JOIN THE BETA</Pill>
-            <h2>
-              Your next project
-              <br />
-              starts <em>here.</em>
-            </h2>
-            <p>
-              Know basic Python? Tell me what you’d like to build. I’m inviting 15 learners to help
-              shape this first cohort.
-            </p>
-            <CheckList
-              items={[
-                'Short lessons and a project walkthrough each week',
-                'Weekly group session and project feedback',
-                'Free for all four weeks',
-              ]}
-            />
-            <div className="personal-signoff">
-              <span className="lera-avatar">L</span>
-              <div>
-                <strong>Lera</strong>
-                <span>Your guide</span>
-              </div>
-            </div>
-          </div>
-          <ApplicationForm />
-        </div>
-      </section>
-      <section className="section container faq-section">
-        <div>
-          <h2>A few questions</h2>
-        </div>
-        <div className="faq-list">
-          {[
-            [
-              'Am I ready for this?',
-              'You’ll need basic Python: variables, lists, loops, and functions. No machine learning experience is required. Plan for 4–6 hours each week.',
-            ],
-            [
-              'When does it start?',
-              'We’ll confirm the start date and session times with the selected group. Lessons can be completed on your own schedule.',
-            ],
-            [
-              'What will I build?',
-              'Your own small machine learning project, using a public dataset. We’ll work through shared examples, then you’ll apply the ideas to a question you choose.',
-            ],
-          ].map(([q, a]) => (
-            <details key={q}>
-              <summary>
-                {q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
-function LayersIcon() {
-  return <FlaskConical size={15} />;
-}
-
-export function ApplicationForm() {
-  const [step, setStep] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
-  const [open, setOpen] = useState<boolean | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    pythonLevel: 'basics',
-    readiness: '',
-    goal: '',
-    availability: '',
-    commitment: false,
-    privacyConsent: false,
-  });
-  useEffect(() => {
-    api<{ applicationsOpen: boolean }>('/config')
-      .then((d) => setOpen(d.applicationsOpen))
-      .catch(() => setError('Applications could not be loaded. Please refresh and try again.'));
-  }, []);
-  const set = (key: keyof typeof form, value: string | boolean) =>
-    setForm((previous) => ({ ...previous, [key]: value }));
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError('');
-    if (step === 1) {
-      setStep(2);
-      setTimeout(() => heading.current?.focus(), 0);
-      return;
-    }
-    setBusy(true);
-    try {
-      await post('/applications', form);
-      setDone(true);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  if (done)
-    return (
-      <div id="apply" className="application-card success-card">
-        <span className="success-icon">
-          <CheckCircle2 size={34} />
-        </span>
-        <Pill>FIRST STEP, DONE</Pill>
-        <h3>
-          Your curiosity is
-          <br />
-          in good company.
-        </h3>
-        <p>
-          Your application has been received. Sign in with <strong>{form.email}</strong> to check
-          its status. Applying does not automatically reserve a place.
-        </p>
-        <Link to="/signin" className="button">
-          Check application status
-          <ArrowRight size={17} />
-        </Link>
-      </div>
-    );
-  return (
-    <div id="apply" className="application-card">
-      <div className="row spread">
-        <span className="tiny-label">BETA APPLICATION</span>
-        <span className="small-text muted">About 3 minutes</span>
-      </div>
-      <h3 ref={heading} tabIndex={-1}>
-        {step === 1 ? 'About you' : 'Your idea & availability'}
-      </h3>
-      <div className="form-progress" aria-label={`Step ${step} of 2`}>
-        <span className="active" />
-        <span className={step === 2 ? 'active' : ''} />
-        <small>{step} / 2</small>
-      </div>
-      {open === false ? (
-        <Notice>Applications are closed for now. Check back for the next cohort.</Notice>
-      ) : (
-        <form onSubmit={submit}>
-          {step === 1 ? (
-            <>
-              <label>
-                Your name
-                <input
-                  autoComplete="given-name"
-                  name="name"
-                  required
-                  maxLength={80}
-                  value={form.name}
-                  onChange={(e) => set('name', e.target.value)}
-                  placeholder="What should we call you?"
-                />
-              </label>
-              <label>
-                Email address
-                <input
-                  autoComplete="email"
-                  name="email"
-                  type="email"
-                  required
-                  maxLength={254}
-                  value={form.email}
-                  onChange={(e) => set('email', e.target.value)}
-                  placeholder="you@example.com"
-                />
-              </label>
-              <div className="form-two">
-                <label>
-                  Python experience
-                  <select
-                    value={form.pythonLevel}
-                    onChange={(e) => set('pythonLevel', e.target.value)}
-                  >
-                    <option value="basics">I know the basics</option>
-                    <option value="comfortable">I’ve built a few things</option>
-                    <option value="experienced">I use it regularly</option>
-                  </select>
-                </label>
-                <label>
-                  Your time zone
-                  <input
-                    value={form.timezone}
-                    required
-                    maxLength={80}
-                    onChange={(e) => set('timezone', e.target.value)}
-                    list="timezones"
-                  />
-                  <datalist id="timezones">
-                    {[
-                      'America/Denver',
-                      'America/New_York',
-                      'America/Los_Angeles',
-                      'America/Chicago',
-                      'America/Sao_Paulo',
-                      'Europe/London',
-                      'Europe/Berlin',
-                      'Africa/Lagos',
-                      'Africa/Nairobi',
-                      'Asia/Kolkata',
-                      'Asia/Dhaka',
-                      'Asia/Karachi',
-                      'Asia/Manila',
-                      'Asia/Singapore',
-                      'Australia/Sydney',
-                      'UTC',
-                    ].map((t) => (
-                      <option key={t} value={t} />
-                    ))}
-                  </datalist>
-                </label>
-              </div>
-              <p className="field-help">Basic Python required. No ML experience needed.</p>
-            </>
-          ) : (
-            <>
-              <label>
-                What would you like to build?
-                <textarea
-                  required
-                  minLength={20}
-                  maxLength={1500}
-                  rows={3}
-                  value={form.goal}
-                  onChange={(e) => set('goal', e.target.value)}
-                  placeholder="A question you’re curious about, or a project you’d like to try…"
-                />
-              </label>
-              <label>
-                A quick Python check
-                <span className="field-help">
-                  What does <code>[n * 2 for n in [1, 2, 3]]</code> produce, and why?
-                </span>
-                <textarea
-                  required
-                  minLength={10}
-                  maxLength={800}
-                  rows={2}
-                  value={form.readiness}
-                  onChange={(e) => set('readiness', e.target.value)}
-                  placeholder="Explain it in your own words."
-                />
-              </label>
-              <label>
-                Weekly session availability
-                <input
-                  required
-                  minLength={3}
-                  maxLength={200}
-                  value={form.availability}
-                  onChange={(e) => set('availability', e.target.value)}
-                  placeholder="e.g. weekday evenings or Saturday mornings"
-                />
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  required
-                  checked={form.commitment}
-                  onChange={(e) => set('commitment', e.target.checked)}
-                />
-                <span>I can make time for 4–6 hours a week for four weeks.</span>
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  required
-                  checked={form.privacyConsent}
-                  onChange={(e) => set('privacyConsent', e.target.checked)}
-                />
-                <span>
-                  I’ve read the{' '}
-                  <Link to="/privacy" target="_blank">
-                    privacy notice
-                  </Link>{' '}
-                  and agree to share these details for the beta.
-                </span>
-              </label>
-            </>
-          )}
-          {error && <Notice error>{error}</Notice>}
-          <div className="form-actions">
-            {step === 2 && (
-              <button
-                type="button"
-                className="button ghost"
-                onClick={() => {
-                  setStep(1);
-                  setError('');
-                }}
-              >
-                Back
-              </button>
-            )}
-            <button type="submit" disabled={busy || open === null} className="button full">
-              {busy ? 'Sending your application…' : step === 1 ? 'Continue' : 'Send my application'}
-              <ArrowRight size={17} />
-            </button>
-          </div>
-          <p className="form-footnote">
-            <LockKeyhole size={12} />
-            {step === 1
-              ? 'Free to apply. No account needed.'
-              : 'Your application is only visible to the program admin.'}
-          </p>
-        </form>
-      )}
-    </div>
-  );
-}
+import { LessonTypeIcon, Notice, Pill, Spinner } from './components';
 
 export function Program() {
   return (
     <div className="container page-section">
-      <div className="breadcrumb">
-        <Link to="/">Home</Link>
-        <span>/</span>The program
-      </div>
-      <div className="program-heading">
-        <div>
-          <Pill>4-WEEK FREE BETA</Pill>
-          <h1>
-            Machine learning,
-            <br />
-            <em>made by you.</em>
-          </h1>
-          <p className="lead">
-            Build, test, and explain your own ML project. Three lessons and one project milestone
-            each week.
-          </p>
-          <div className="course-facts">
-            <span>
-              <Clock3 size={17} />
-              4–6 hours / week
-            </span>
-            <span>
-              <BookOpen size={17} />
-              12 core lessons
-            </span>
-            <span>
-              <Users size={17} />
-              15 beta places
-            </span>
-          </div>
-        </div>
-        <aside className="program-summary">
-          <span className="tiny-label">BEFORE YOU START</span>
-          <h2>Know the Python basics?</h2>
-          <p>
-            You’ll use variables, lists, loops, and functions. We’ll cover the machine learning
-            together.
-          </p>
-          <Link to="/#apply" className="button full">
-            Apply for the free beta
-            <ArrowRight size={17} />
-          </Link>
+      <div className="page-title">
+        <h1>Curriculum</h1>
+        <p>Four weeks, 12 lessons and one machine learning project of your own.</p>
+        <div className="curriculum-actions">
           <Link to="/sample" className="text-link">
             Try a sample lesson
-            <ArrowRight size={16} />
           </Link>
-        </aside>
-      </div>
-      <div className="curriculum-header">
-        <h2>Curriculum</h2>
-        <span className="muted">4 units · 12 lessons · 1 project of your own</span>
+          <Link to="/apply" className="button">
+            Apply now
+          </Link>
+        </div>
       </div>
       <div className="curriculum-list">
         {units.map((unit) => (
-          <details className="curriculum-accordion" key={unit.id} open={unit.id === 1}>
+          <details className="curriculum-accordion" key={unit.id}>
             <summary>
               <span className={`unit-tile ${unit.color}`}>0{unit.id}</span>
               <div>
                 <span className="tiny-label">WEEK {unit.id}</span>
                 <h3>{unit.title}</h3>
               </div>
-              <span className="accordion-meta">3 lessons</span>
+
               <ChevronDown className="accordion-chevron" size={20} />
             </summary>
             <div className="curriculum-detail">
@@ -521,7 +58,7 @@ export function Program() {
               <div className="milestone">
                 <Compass size={17} />
                 <span>
-                  <strong>You’ll make:</strong> {unit.milestone}
+                  <strong>Project</strong> · {unit.milestone}
                 </span>
               </div>
             </div>
@@ -585,7 +122,6 @@ export function Resources({ embedded = false }: { embedded?: boolean }) {
               <span className={`resource-icon ${r.color}`}>
                 <BookOpen size={23} />
               </span>
-              <ArrowUpRight size={20} />
             </div>
             <span className="tiny-label">
               WEEK {r.week} · {r.source}
@@ -620,55 +156,22 @@ export function Resources({ embedded = false }: { embedded?: boolean }) {
 
 export function About() {
   return (
-    <div className="container page-section about-page">
-      <div className="about-hero">
-        <div>
-          <span className="eyebrow">HI, I’M LERA.</span>
-          <h1>
-            Learning feels different
-            <br />
-            when you <em>make something.</em>
-          </h1>
-          <p className="lead">
-            I’m building a small community where you learn by making things, with guidance and
-            feedback along the way.
-          </p>
-        </div>
-        <div className="about-art">
-          <FlaskConical size={72} strokeWidth={1} />
-          <span>curiosity, in progress.</span>
-        </div>
-      </div>
-      <div className="about-body">
-        <h2>Start small. Build something real.</h2>
-        <p>
-          The first cohort is a free, four-week machine learning beta for 15 learners. I’ll guide
-          the lessons and group sessions. You’ll build your own project and help shape the program
-          with your feedback.
-        </p>
-        <div className="about-values">
-          <div>
-            <Code2 />
-            <h3>Make it real</h3>
-            <p>Use the idea. Run the experiment. Build something you care about.</p>
-          </div>
-          <div>
-            <Users />
-            <h3>Be a good peer</h3>
-            <p>Be kind, explain your thinking, and respect different starting points.</p>
-          </div>
-          <div>
-            <Compass />
-            <h3>Stay curious</h3>
-            <p>A mistake is something to investigate, not something to hide.</p>
-          </div>
-        </div>
-        <Link to="/#apply" className="button">
-          Apply for the beta
-          <ArrowRight size={17} />
-        </Link>
-      </div>
-    </div>
+    <section className="apply-page">
+      <h1>
+        About <em>Lerabyte Lab</em>
+      </h1>
+      <p>
+        I’m Lera. I started this community to help you take a question you care about and turn it
+        into a machine learning project.
+      </p>
+      <p>
+        Over four weeks, you’ll work through short lessons, try things on your own and bring
+        questions to our weekly group check-ins. I’ll give you feedback as you build.
+      </p>
+      <Link to="/program" className="lab-action">
+        See the curriculum
+      </Link>
+    </section>
   );
 }
 
@@ -746,9 +249,8 @@ export function Sample() {
           Think of one prediction that would be useful in your life. What information would be
           available before you know the answer?
         </p>
-        <Link className="button" to="/#apply">
+        <Link className="button" to="/apply">
           Keep building with us
-          <ArrowRight size={17} />
         </Link>
       </div>
     </div>
@@ -814,7 +316,6 @@ export function SignIn() {
           <p>{user.email}</p>
           <Link to={user.approved ? '/learn' : '/application'} className="button">
             {user.approved ? 'Open my learning' : 'View application status'}
-            <ArrowRight size={17} />
           </Link>
         </div>
       </div>
@@ -867,7 +368,6 @@ export function SignIn() {
           {notice && <Notice>{notice}</Notice>}
           <button disabled={busy} className="button full">
             {busy ? 'One moment…' : sent ? 'Open my lab' : 'Email me a sign-in code'}
-            <ArrowRight size={17} />
           </button>
         </form>
         {sent ? (
@@ -890,13 +390,9 @@ export function SignIn() {
           </div>
         ) : (
           <p className="auth-bottom">
-            New here? <Link to="/#apply">Apply for the free beta.</Link>
+            New here? <Link to="/apply">Apply for the free beta.</Link>
           </p>
         )}
-        <div className="privacy-hint">
-          <LockKeyhole size={13} />
-          No password to remember. Just you and your inbox.
-        </div>
       </div>
     </div>
   );
@@ -927,8 +423,7 @@ export function ApplicationStatus() {
     declined: 'An update on your application.',
   };
   const bodies: Record<string, string> = {
-    pending:
-      'Lera will review your goals, experience, and availability. Your application is still being considered.',
+    pending: 'I’ll review your goals and availability. You can check for updates here.',
     approved: 'Your beta access is ready. Open your learning space and start exploring.',
     waitlisted:
       'The first group is small. Your application is on the waitlist while places and schedules are finalized.',
@@ -957,12 +452,10 @@ export function ApplicationStatus() {
             {application?.status === 'approved' ? (
               <Link className="button full" to="/learn">
                 Go to my learning
-                <ArrowRight size={17} />
               </Link>
             ) : !application ? (
-              <Link className="button full" to="/#apply">
+              <Link className="button full" to="/apply">
                 Apply for the beta
-                <ArrowRight size={17} />
               </Link>
             ) : (
               <button className="button secondary full" onClick={load}>
@@ -996,9 +489,9 @@ export function Privacy() {
         in the lab.
       </h1>
       <p>
-        The beta application asks for your name, email, time zone, Python experience, goals, and
-        availability so Lera can review applications and organize the group. Please don’t include
-        sensitive personal information.
+        The beta application asks for your name, email, time zone, Python experience, goals, support
+        needs, and availability so Lera can review applications and organize the group. Please don’t
+        include sensitive personal information.
       </p>
       <h2>Who can see what</h2>
       <p>
@@ -1025,9 +518,8 @@ export function Privacy() {
         application and learning records. The admin is responsible for handling those requests and
         reviewing stored data after the beta ends.
       </p>
-      <Link to="/#apply" className="text-link">
+      <Link to="/apply" className="text-link">
         Back to the application
-        <ArrowRight size={17} />
       </Link>
     </div>
   );
@@ -1041,7 +533,6 @@ export function NotFound() {
       <p>Let’s get you back to something worth building.</p>
       <Link className="button" to="/">
         Back to the lab
-        <ArrowRight size={17} />
       </Link>
     </div>
   );

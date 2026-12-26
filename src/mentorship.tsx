@@ -9,6 +9,44 @@ import './mentorship.css';
 
 const startDate = 'Start date to be announced';
 
+function MentorIntroduction() {
+  return (
+    <section className="mentor-introduction" aria-labelledby="mentor-hello">
+      <svg className="mentor-portrait" viewBox="0 0 300 300" role="img" aria-label="Lera Andronova">
+        <defs>
+          <clipPath id="mentor-frame">
+            <path d="M18 49C19 18 37 7 70 11C133 19 156 0 214 7C272 13 297 42 289 96C283 136 298 160 291 207C283 269 252 293 192 285C139 278 121 298 64 290C21 284 0 255 8 206C19 147 9 121 18 49Z" />
+          </clipPath>
+        </defs>
+        <image
+          href="/lerabyte.webp"
+          width="300"
+          height="300"
+          clipPath="url(#mentor-frame)"
+          preserveAspectRatio="xMidYMid slice"
+        />
+      </svg>
+      <div className="mentor-greeting">
+        <p className="mentor-credit">
+          Lera Andronova <span aria-hidden="true">·</span> Founder &amp; mentor
+        </p>
+        <h2 id="mentor-hello">Hi, lerabyte here!</h2>
+      </div>
+      <div className="mentor-note">
+        <p>
+          I’m keeping this first group small so I can personally mentor each of you. Over four
+          weeks, I’ll help you turn a question you care about into a machine learning project of
+          your own.
+        </p>
+        <p>
+          As the Lab’s first 15 members, you’ll help shape what comes next. I want to hear what
+          clicked, what was confusing and what you wish we’d covered.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const { hash } = useLocation();
   const [replay, setReplay] = useState(0);
@@ -49,6 +87,7 @@ export function Home() {
           <RotateCcw size={17} aria-hidden="true" />
         </button>
       </section>
+      <MentorIntroduction />
       <div className="beta-info">
         <section aria-labelledby="how-it-works">
           <h2 id="how-it-works">How the lab works</h2>

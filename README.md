@@ -15,7 +15,7 @@ This is an initial implementation, **not a live deployment**. The written curric
 
 ## Preview
 
-The homepage and application live at `/` and `/apply`. The browser tests capture both pages at desktop and mobile sizes in `test-results/`. The animated introduction in `src/community-wave.tsx` respects reduced motion. Edit the beta details in `src/mentorship.tsx` and the mentor profile in `src/public-pages.tsx`.
+The homepage and application live at `/` and `/apply`. The browser tests capture both pages at desktop and mobile sizes in `test-results/`. The animated introduction in `src/community-wave.tsx` respects reduced motion. Edit the homepage introduction and beta details in `src/mentorship.tsx` and the About page in `src/public-pages.tsx`.
 
 ## Run locally
 

@@ -37,6 +37,9 @@ test('mobile application, pending gate, approval, learning, feedback, and admin 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Lerabyte Lab (Beta)' })).toBeVisible();
+  const mentor = page.getByRole('region', { name: 'Hi, lerabyte here!' });
+  await expect(mentor.getByRole('img', { name: 'Lera Andronova' })).toBeVisible();
+  await expect(mentor.getByText(/personally mentor each of you/)).toBeVisible();
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

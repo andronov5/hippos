@@ -310,6 +310,95 @@
     display: none;
   }
 }
+.mentor-introduction {
+  width: min(1070px, 87%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(200px, 26%) minmax(0, 1fr);
+  grid-template-areas: 'photo greeting' 'photo note';
+  align-content: center;
+  column-gap: clamp(42px, 6.4vw, 94px);
+  padding: clamp(44px, 4.5vw, 70px) 0;
+  border-bottom: 1px solid #dbe3df;
+}
+.mentor-portrait {
+  grid-area: photo;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.mentor-greeting {
+  grid-area: greeting;
+  align-self: end;
+}
+.mentor-credit {
+  color: #306554;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+.mentor-credit span {
+  margin-inline: 0.32em;
+}
+.mentor-greeting h2 {
+  margin-top: 8px;
+  color: #0d302b;
+  font-size: clamp(2.05rem, 3.25vw, 3rem);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+.mentor-note {
+  grid-area: note;
+  align-self: start;
+  max-width: 64ch;
+  margin-top: 17px;
+}
+.mentor-note p {
+  color: #354e48;
+  font-size: clamp(1.045rem, 1.32vw, 1.15rem);
+  letter-spacing: -0.012em;
+  line-height: 1.6;
+}
+.mentor-note p + p {
+  margin-top: 13px;
+}
+@media (max-width: 1020px) {
+  .mentor-introduction {
+    width: 89%;
+  }
+}
+@media (max-width: 760px) {
+  .mentor-introduction {
+    width: min(87%, 545px);
+    grid-template-columns: clamp(72px, 22vw, 108px) minmax(0, 1fr);
+    grid-template-areas: 'photo greeting' 'note note';
+    column-gap: clamp(14px, 4vw, 22px);
+    padding: 36px 0;
+  }
+  .mentor-greeting {
+    align-self: center;
+  }
+  .mentor-greeting h2 {
+    font-size: clamp(1.35rem, 6.5vw, 2.05rem);
+    margin-top: 5px;
+  }
+  .mentor-credit {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .mentor-note p {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 460px) {
+  .mentor-credit span {
+    display: block;
+    height: 0;
+    overflow: hidden;
+  }
+}
 .beta-info {
   width: min(1070px, 87%);
   margin-inline: auto;

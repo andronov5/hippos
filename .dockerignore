@@ -4,6 +4,10 @@ dist
 .env
 .env.*
 data
+**/course.json
+**/*.course.json
+**/*Student-Preview*.html
+**/*Community-Private*.zip
 test-results
 playwright-report
 docs/previews

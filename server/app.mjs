@@ -1,3 +1,4 @@
+import { mountStudy } from './study.mjs';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import nodemailer from 'nodemailer';
@@ -126,7 +127,10 @@ export function createApp(overrides = {}) {
     }
     next();
   });
-  app.use(express.json({ limit: '64kb' }));
+  const parse = express.json({ limit: '64kb' });
+  app.use((req, res, next) =>
+    req.method === 'POST' && req.path === '/api/admin/course-pack' ? next() : parse(req, res, next),
+  );
   const limiter = (limit, windowMs) =>
     rateLimit({
       windowMs,
@@ -304,8 +308,18 @@ export function createApp(overrides = {}) {
           .get(req.user.email) || null,
     });
   });
+  const study = mountStudy({
+    app,
+    db,
+    requireAdmin,
+    requireLearner,
+    fail,
+    videoUrl,
+    path: config.coursePath,
+  });
   app.get('/api/learning', requireLearner, (req, res) => {
     res.json({
+      study: study.catalog(req.user),
       lessons: db
         .prepare(
           "SELECT id,published, CASE WHEN video_url != '' THEN 1 ELSE 0 END AS hasVideo FROM lessons",
@@ -372,8 +386,9 @@ export function createApp(overrides = {}) {
     res.json({ ok: true });
   });
 
-  app.get('/api/admin', requireAdmin, (_req, res) =>
+  app.get('/api/admin', requireAdmin, (req, res) =>
     res.json({
+      study: study.catalog(req.user, true),
       applications: db.prepare('SELECT * FROM applications ORDER BY created_at DESC').all(),
       submissions: db
         .prepare(
@@ -381,11 +396,13 @@ export function createApp(overrides = {}) {
         )
         .all(),
       lessons: db.prepare('SELECT * FROM lessons ORDER BY id').all(),
-      learnerProgress: db
-        .prepare(
-          "SELECT users.id,users.email,applications.name,COUNT(progress.lesson_id) AS completed FROM users JOIN applications ON applications.email=users.email LEFT JOIN progress ON progress.user_id=users.id WHERE applications.status='approved' GROUP BY users.id ORDER BY applications.name",
-        )
-        .all(),
+      learnerProgress: study.roster(
+        db
+          .prepare(
+            "SELECT users.id,users.email,applications.name,COUNT(progress.lesson_id) AS completed FROM users JOIN applications ON applications.email=users.email LEFT JOIN progress ON progress.user_id=users.id WHERE applications.status='approved' GROUP BY users.id ORDER BY applications.name",
+          )
+          .all(),
+      ),
       session: JSON.parse(
         db.prepare('SELECT value FROM settings WHERE key=?').get('session').value,
       ),

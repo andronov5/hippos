@@ -29,6 +29,7 @@ async function fixture(t, options = {}) {
     adminEmail: 'owner@example.com',
     sendCode: async (email, code) => codes.set(email, code),
     serveStatic: false,
+    coursePath: false,
     rateLimitOptions: { skip: () => true },
     ...options,
   });
@@ -382,4 +383,102 @@ test('production refuses unsafe auth configuration and closed applications remai
   );
   const { request } = await fixture(t, { applicationsOpen: false });
   assert.equal((await request('/applications', 'POST', application())).status, 409);
+});
+
+test('private course import, per-learner progress and publication controls', async (t) => {
+  const { db, request, applyAndApprove, signIn } = await fixture(t);
+  const owner = await signIn('owner@example.com');
+  const learner = await applyAndApprove('one@example.com');
+  const other = await applyAndApprove('two@example.com');
+  const program = {
+    version: 1,
+    title: 'Test',
+    weeks: ['One'],
+    images: {},
+    downloads: { 'sample.csv': 'x\n2\n' },
+    items: [
+      {
+        week: 1,
+        id: 'intro',
+        title: 'Introduction',
+        kind: 'article',
+        pages: [
+          {
+            title: 'First',
+            blocks: [
+              { type: 'p', text: 'Private paragraph' },
+              { type: 'file', text: 'sample.csv' },
+            ],
+          },
+          { title: 'Second', blocks: [] },
+        ],
+      },
+      {
+        week: 1,
+        id: 'blank',
+        title: 'Later',
+        kind: 'video',
+        pages: [{ title: 'Video', blocks: [] }],
+      },
+    ],
+  };
+  const install = (auth, payload) => request('/admin/course-pack', 'POST', payload, auth);
+  assert.equal((await install(learner, program)).status, 403);
+  assert.equal((await install(owner, { version: 1 })).status, 400);
+  const invalid = structuredClone(program);
+  invalid.items[0].pages[0].blocks.push({ type: 'lab', mode: 'fit', title: 'Incomplete plot' });
+  assert.equal((await install(owner, invalid)).status, 400);
+  assert.equal((await install(owner, program)).status, 200);
+  const list = async (auth) => (await request('/learning', 'GET', undefined, auth)).body.study;
+  const summary = await list(learner);
+  assert.equal(summary.items.length, 2);
+  assert.equal(summary.items[1].ready, false);
+  assert(!JSON.stringify(summary).includes('Private paragraph'));
+  assert.equal((await request('/study/intro')).status, 401);
+  assert.equal(
+    (await request('/study/intro', 'GET', undefined, learner)).body.downloads['sample.csv'],
+    'x\n2\n',
+  );
+  assert.deepEqual((await request('/study/blank', 'GET', undefined, learner)).body.downloads, {});
+  const mark = (id, page, done) =>
+    request('/study/' + id + '/progress', 'POST', { page, done }, learner);
+  assert.equal((await mark('blank', 0, true)).status, 400);
+  assert.equal((await mark('intro', 0, true)).status, 400);
+  assert.equal((await mark('intro', 1, false)).status, 200);
+  assert.equal((await list(learner)).progress[0].page, 1);
+  assert.equal((await mark('intro', 1, true)).status, 200);
+  assert.equal((await mark('intro', 0, false)).status, 200);
+  assert.equal((await list(learner)).progress[0].done, 1);
+  assert.deepEqual((await list(other)).progress, []);
+  assert.equal(
+    (
+      await request(
+        '/admin/study/blank',
+        'PATCH',
+        { video: 'https://example.org/vid', published: true },
+        owner,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await request(
+        '/admin/study/blank',
+        'PATCH',
+        { video: 'https://www.youtube-nocookie.com/embed/abcdefghijk', published: true },
+        owner,
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await list(learner)).items[1].ready, true);
+  assert.equal(
+    (await request('/admin/study/intro', 'PATCH', { published: false }, owner)).status,
+    200,
+  );
+  assert.equal((await request('/study/intro', 'GET', undefined, learner)).status, 404);
+  assert.equal((await list(learner)).items.length, 1);
+  db.prepare("UPDATE applications SET status='waitlisted' WHERE email=?").run('one@example.com');
+  assert.equal((await request('/study/blank', 'GET', undefined, learner)).status, 403);
 });

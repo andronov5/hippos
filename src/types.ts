@@ -21,6 +21,7 @@ export type Submission = {
 };
 export type Session = { title: string; date: string; url: string; description: string };
 export type Learning = {
+  study?: import('./study/types').Catalog | null;
   lessons: { id: string; published: number; hasVideo: number }[];
   progress: Progress[];
   submissions: Submission[];
@@ -56,6 +57,7 @@ export type Application = {
   created_at: string;
 };
 export type AdminData = {
+  study?: import('./study/types').Catalog | null;
   applications: Application[];
   submissions: Submission[];
   lessons: { id: string; body: string; video_url: string; published: number }[];

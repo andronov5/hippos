@@ -12,6 +12,7 @@ const codes = new Map<string, string>();
 test.beforeAll(async () => {
   directory = mkdtempSync(join(tmpdir(), 'lerabyte-e2e-'));
   const { app, db } = createApp({
+    coursePath: false,
     databasePath: join(directory, 'lab.sqlite'),
     origin: 'http://127.0.0.1:4173',
     adminEmail: 'owner@example.com',
@@ -177,4 +178,86 @@ test('public navigation, resource search, sample lesson and desktop layout', asy
   await page.screenshot({ path: 'test-results/apply-desktop.png', fullPage: true });
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Apply now', exact: true })).toBeVisible();
+});
+
+test('import a private course, follow an exercise link, skip empty videos and resume', async ({
+  page,
+}) => {
+  await page.goto('/signin');
+  await page.getByLabel('Email address', { exact: true }).fill('owner@example.com');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
+  await expect(page.getByLabel('Six-digit code')).toBeVisible();
+  await page.getByLabel('Six-digit code').fill(codes.get('owner@example.com')!);
+  await page.getByRole('button', { name: 'Open my lab' }).click();
+  await page.getByRole('link', { name: 'Admin', exact: true }).click();
+  await page.getByRole('tab', { name: 'Lessons', exact: true }).click();
+  const pack = {
+    version: 1,
+    title: 'Demo course',
+    weeks: ['First week'],
+    images: {},
+    downloads: {},
+    items: [
+      {
+        week: 1,
+        id: 'intro',
+        kind: 'article',
+        title: 'Getting started',
+        pages: [
+          { title: 'Introduction', blocks: [{ type: 'p', text: 'First page' }] },
+          {
+            title: 'Exercise',
+            blocks: [
+              {
+                type: 'lab',
+                title: 'Choose a number',
+                mode: 'choose',
+                options: ['One', 'Two'],
+                answer: 1,
+                why: 'The second option is two.',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        week: 1,
+        id: 'recording',
+        kind: 'video',
+        title: 'Recording',
+        pages: [{ title: 'Video', blocks: [] }],
+      },
+      {
+        week: 1,
+        id: 'wrap',
+        kind: 'article',
+        title: 'Wrap up',
+        pages: [{ title: 'Last page', blocks: [] }],
+      },
+    ],
+  };
+  await page.getByLabel('Course JSON').setInputFiles({
+    name: 'demo.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(pack)),
+  });
+  await page.getByRole('button', { name: 'Import course' }).click();
+  await expect(page.getByText('Course imported.')).toBeVisible();
+  await page.goto('/learn');
+  await expect(page.getByText('0 of 2 complete')).toBeVisible();
+  await page.getByRole('button', { name: 'Videos', exact: true }).click();
+  await page.getByRole('link', { name: /Recording/ }).click();
+  await expect(page.getByText('Video coming soon')).toBeVisible();
+  await page.getByRole('link', { name: 'Lessons', exact: true }).click();
+  await page.getByRole('button', { name: 'Activities', exact: true }).click();
+  await page.getByRole('link', { name: /Choose a number/ }).click();
+  await page.getByRole('button', { name: 'Two', exact: true }).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByText(/The second option is two/)).toBeVisible();
+  await page.getByRole('button', { name: 'Finish & continue' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wrap up' })).toBeVisible();
+  await page.goto('/learn');
+  await expect(page.getByText('1 of 2 complete')).toBeVisible();
+  await page.getByRole('link', { name: 'Continue learning' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wrap up' })).toBeVisible();
 });

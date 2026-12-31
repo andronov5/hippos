@@ -1,3 +1,4 @@
+import { ManageCourse } from './study/Manage';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight,
@@ -39,6 +40,9 @@ export function Admin() {
     await reloadLab();
   };
   if (!data) return error ? <Notice error>{error}</Notice> : <Spinner />;
+  const total = data.study
+    ? data.study.items.filter((i) => i.ready && i.published).length
+    : allLessons.length;
   const pending = data.applications.filter((a) => a.status === 'pending').length;
   const approved = data.applications.filter((a) => a.status === 'approved').length;
   const reviews = data.submissions.filter((s) => s.status === 'submitted').length;
@@ -54,8 +58,8 @@ export function Admin() {
       <div className="page-title">
         <h1>Manage the lab</h1>
         <p>
-          {approved} of 15 places filled · {data.lessons.filter((l) => l.published).length} lessons
-          published
+          {approved} of 15 places filled ·{' '}
+          {data.study ? total : data.lessons.filter((l) => l.published).length} lessons published
         </p>
       </div>
       <div className="admin-tabs" role="tablist" aria-label="Admin sections">
@@ -78,9 +82,21 @@ export function Admin() {
         {tab === 'applications' && (
           <Applications applications={data.applications} refresh={refresh} />
         )}{' '}
-        {tab === 'lessons' && <LessonEditor lessons={data.lessons} refresh={refresh} />}{' '}
+        {tab === 'lessons' && (
+          <>
+            <ManageCourse catalog={data.study} refresh={refresh} />
+            {data.study ? (
+              <details>
+                <summary>Original practice lessons</summary>
+                <LessonEditor lessons={data.lessons} refresh={refresh} />
+              </details>
+            ) : (
+              <LessonEditor lessons={data.lessons} refresh={refresh} />
+            )}
+          </>
+        )}{' '}
         {tab === 'reviews' && <Reviews submissions={data.submissions} refresh={refresh} />}{' '}
-        {tab === 'cohort' && <Cohort learners={data.learnerProgress} />}{' '}
+        {tab === 'cohort' && <Cohort total={total} learners={data.learnerProgress} />}{' '}
         {tab === 'session' && <SessionEditor session={data.session} refresh={refresh} />}
       </div>
     </>
@@ -460,7 +476,7 @@ function ReviewForm({
     </section>
   );
 }
-function Cohort({ learners }: { learners: AdminData['learnerProgress'] }) {
+function Cohort({ learners, total }: { total: number; learners: AdminData['learnerProgress'] }) {
   return (
     <>
       <div className="admin-section-heading">
@@ -479,10 +495,12 @@ function Cohort({ learners }: { learners: AdminData['learnerProgress'] }) {
                 <span>{l.email}</span>
               </div>
               <div className="cohort-progress">
-                <span>{l.completed} / 12 lessons</span>
-                <ProgressBar value={Math.round((l.completed / 12) * 100)} />
+                <span>
+                  {l.completed} / {total} lessons
+                </span>
+                <ProgressBar value={Math.round((l.completed / Math.max(1, total)) * 100)} />
               </div>
-              {l.completed === 12 && <CheckCircle2 size={21} />}
+              {total > 0 && l.completed === total && <CheckCircle2 size={21} />}
             </div>
           ))}
         </div>

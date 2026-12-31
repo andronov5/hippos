@@ -11,7 +11,15 @@ A free, four-week machine learning platform for the first 15 beta participants. 
 - Server-side authorization for every private API request, immediate access revocation, input validation, origin checks, throttling, and persistent data.
 - API integration tests, desktop/mobile browser tests, CI, and a Dockerfile.
 
-This is an initial implementation, **not a live deployment**. The written curriculum is starter content for Lera to review. Recorded videos, a real email sender, actual cohort dates, and production hosting still need to be supplied. Missing videos are explicitly labeled in the learner UI; no fake video player or invented learner activity is shown.
+## Private student course
+
+When a private course is installed, approved learners open a week-by-week course at `/learn`. They can search sections, filter materials by type, open an exercise directly, enlarge illustrations, download practice data and resume their work. The existing starter lessons remain available when no course is installed.
+
+- Sign in as the administrator. Under **Admin → Lessons → Import private course**, select the private course JSON. An import takes effect immediately and is stored in SQLite. This replaces the installed course and keeps progress and video links for matching item IDs. Back up your database before replacing a course.
+- For a new installation, the server also reads `data/course.json` at startup or the file specified by `COURSE_PACK`. An admin import takes precedence. Keep the file outside source control, static assets and build output. With Docker, mount it privately at runtime or use the import screen.
+- Under **Admin → Lessons**, choose an item to change visibility or add an approved video embed URL. Empty video slots remain visible and are skipped in the learning sequence until a link is added.
+- The server checks approval on every course request. The catalog contains section titles. Opening a lesson fetches its material and linked assets. Learners can retain content they have opened.
+- Course exercises give immediate feedback in the browser. They are ungraded. Learners save completion with the finish button. Exercise inputs reset on leaving the section. Project submissions and mentor reviews remain separate.
 
 ## Preview
 
@@ -41,24 +49,25 @@ Approval changes access immediately. Approval does **not** send an invitation em
 
 ## Routes
 
-| Route               | Purpose                                                  | Access                    |
-| ------------------- | -------------------------------------------------------- | ------------------------- |
-| `/`                 | Community homepage                                       | Public                    |
-| `/apply`            | Beta application (the old `/#apply` link redirects here) | Public                    |
-| `/program`          | Four-week curriculum                                     | Public                    |
-| `/resources`        | Searchable official readings                             | Public                    |
-| `/about`            | Program introduction                                     | Public                    |
-| `/sample`           | Interactive sample lesson                                | Public                    |
-| `/privacy`          | Data and privacy notice                                  | Public                    |
-| `/signin`           | Email verification                                       | Public                    |
-| `/application`      | Your application status                                  | Signed in                 |
-| `/learn`            | Learning dashboard                                       | Approved learner or admin |
-| `/learn/course`     | Units and lesson list                                    | Approved learner or admin |
-| `/learn/lesson/:id` | Lesson, reading, practice, knowledge check               | Approved learner or admin |
-| `/learn/projects`   | Project submissions and feedback                         | Approved learner or admin |
-| `/learn/sessions`   | Group session details                                    | Approved learner or admin |
-| `/learn/resources`  | Readings inside the workspace                            | Approved learner or admin |
-| `/admin`            | Applications, content, reviews, cohort, session          | Verified admin only       |
+| Route                    | Purpose                                                  | Access                    |
+| ------------------------ | -------------------------------------------------------- | ------------------------- |
+| `/`                      | Community homepage                                       | Public                    |
+| `/apply`                 | Beta application (the old `/#apply` link redirects here) | Public                    |
+| `/program`               | Four-week curriculum                                     | Public                    |
+| `/resources`             | Searchable official readings                             | Public                    |
+| `/about`                 | Program introduction                                     | Public                    |
+| `/sample`                | Interactive sample lesson                                | Public                    |
+| `/privacy`               | Data and privacy notice                                  | Public                    |
+| `/signin`                | Email verification                                       | Public                    |
+| `/application`           | Your application status                                  | Signed in                 |
+| `/learn`                 | Learning dashboard                                       | Approved learner or admin |
+| `/learn/course`          | Units and lesson list                                    | Approved learner or admin |
+| `/learn/lesson/:id`      | Lesson, reading, practice, knowledge check               | Approved learner or admin |
+| `/learn/study/:id/:part` | Private course reader and activities                     | Approved learner or admin |
+| `/learn/projects`        | Project submissions and feedback                         | Approved learner or admin |
+| `/learn/sessions`        | Group session details                                    | Approved learner or admin |
+| `/learn/resources`       | Readings inside the workspace                            | Approved learner or admin |
+| `/admin`                 | Applications, content, reviews, cohort, session          | Verified admin only       |
 
 ## Production configuration
 
@@ -92,10 +101,10 @@ For Docker, build with `docker build -t lerabyte-lab .`, provide the environment
 ## Content and operating the beta
 
 - Public titles, unit descriptions, milestones, and reading links: `shared/course.mjs`.
-- Initial private lesson text, exercises, takeaways, and quiz answer keys: `server/lessons.mjs`.
+- Public repository starter content, exercises, takeaways, and quiz answer keys in `server/lessons.mjs`.
 - On first startup, written lesson bodies are seeded into SQLite. Admin edits persist in the database and are not overwritten by subsequent server starts. Changing seed text later does not overwrite an existing lesson.
-- Answer keys and private lesson bodies are not included in the public frontend bundle. Quiz scoring is performed on the server. Learners need 80% on a lesson check to mark it complete; attempts can be retried. Lesson completion and project review are separate.
-- Videos accept privacy-enhanced YouTube embed URLs or Vimeo player URLs. Configure privacy/domain restrictions with your video host. Access to a page does not make an external video URL confidential. Add captions to recordings. The written lesson remains available alongside each recording.
+- The starter curriculum uses server-side scoring and requires 80% on a retryable quiz to mark a lesson complete. Lesson completion and project review are separate.
+- Videos accept privacy-enhanced YouTube embed URLs or Vimeo player URLs. Configure privacy/domain restrictions with your video host. Access to a page does not make an external video URL confidential. Add captions to recordings. Written lessons stay available when videos are missing.
 - A learner may submit one milestone per week and revise it. Resubmitting returns the review status to `submitted` while keeping earlier feedback visible. Reviews are private to the learner and admin.
 - Session times are stored in UTC and displayed in the viewer's local time zone. No launch dates or meetings are fabricated.
 - Only approve learners whose participation and contact arrangements you have reviewed. Before opening the live beta, confirm the curriculum, schedule, retention policy, and any participation arrangements relevant to your actual audience.
@@ -120,7 +129,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run check` runs the TypeScript/production build and nine API integration tests. They cover application validation, email verification, access gates, learner isolation, server-side grading, cohort capacity, revocation, admin content/reviews, CSRF protection, logout, database persistence, and production startup constraints.
+`npm run check` runs the TypeScript/production build and API integration tests. They cover application validation, email verification, access gates, learner isolation, server-side grading, cohort capacity, revocation, admin content/reviews, CSRF protection, logout, database persistence, and production startup constraints.
 
 Browser tests use a temporary database and an injected test mail sender; no real email is sent and no production data is touched. They exercise the mobile application flow, pending status, admin approval, learner login, saved progress, project feedback, content edits, navigation, reading filters, and the sample quiz. Screenshots and traces are written to ignored `test-results/`.
 

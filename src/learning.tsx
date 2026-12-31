@@ -1,3 +1,4 @@
+import { CourseMap } from './study/Study';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Link,
@@ -91,14 +92,21 @@ export function LabLayout() {
           </div>
         </div>
         <nav aria-label="Learning navigation">
-          <NavLink to="/learn" end>
-            <LayoutDashboard size={18} />
-            Overview
-          </NavLink>
+          {!data?.study && (
+            <NavLink to="/learn" end>
+              <LayoutDashboard size={18} />
+              Overview
+            </NavLink>
+          )}
           <NavLink
             to="/learn/course"
             className={({ isActive }) =>
-              isActive || location.pathname.startsWith('/learn/lesson/') ? 'active' : ''
+              (data?.study && location.pathname === '/learn') ||
+              isActive ||
+              location.pathname.startsWith('/learn/lesson/') ||
+              location.pathname.startsWith('/learn/study/')
+                ? 'active'
+                : ''
             }
           >
             <BookOpen size={18} />
@@ -162,11 +170,11 @@ export function LabLayout() {
             <span className="muted">
               {location.pathname === '/admin'
                 ? 'Admin'
-                : location.pathname.includes('/lesson/')
+                : location.pathname.includes('/lesson/') || location.pathname.includes('/study/')
                   ? 'Lessons'
                   : (
                       {
-                        '/learn': 'Overview',
+                        '/learn': data?.study ? 'Lessons' : 'Overview',
                         '/learn/course': 'Lessons',
                         '/learn/projects': 'My project',
                         '/learn/sessions': 'Sessions',
@@ -202,6 +210,7 @@ export function LabLayout() {
 export function Dashboard() {
   const { user } = useAuth();
   const { data } = useLab();
+  if (data.study) return <CourseMap catalog={data.study} userName={user?.name.split(' ')[0]} />;
   const completed = new Set(data.progress.map((p) => p.lesson_id));
   const published = new Set(data.lessons.filter((l) => l.published).map((l) => l.id));
   const next = allLessons.find((l) => published.has(l.id) && !completed.has(l.id));
@@ -335,6 +344,7 @@ function WeekSection({
 
 export function CourseLibrary() {
   const { data } = useLab();
+  if (data.study) return <CourseMap catalog={data.study} />;
   const completed = new Set(data.progress.map((p) => p.lesson_id));
   const currentWeek =
     allLessons.find(

@@ -23,6 +23,7 @@ import {
 } from './public-pages';
 import { CourseLibrary, Dashboard, LabLayout, LessonPage, Projects, Sessions } from './learning';
 import { Home, ApplicationForm } from './mentorship';
+import { StudyLesson } from './study/Study';
 import { Admin } from './admin';
 
 function RouteEffects() {
@@ -98,6 +99,7 @@ function App() {
           >
             <Route path="learn" element={<Dashboard />} />
             <Route path="learn/course" element={<CourseLibrary />} />
+            <Route path="learn/study/:id/:part?" element={<StudyLesson />} />
             <Route path="learn/lesson/:id" element={<LessonPage />} />
             <Route path="learn/projects" element={<Projects />} />
             <Route path="learn/sessions" element={<Sessions />} />
